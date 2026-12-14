@@ -7,27 +7,27 @@ logger = logging.getLogger(__name__)
 
 
 def search_web(query, max_results=7):
-    """
-    Search the web using DDGS.
-    Tries automatic search first, then multiple search engines.
-    Returns normalized research sources.
-    """
 
     if not query or not query.strip():
-        raise ValueError("Please enter a valid research question.")
+        raise ValueError("Please enter a research question.")
 
-    search_backends = [
-        "auto",
-        "bing,brave,google,duckduckgo"
+    # Try each provider separately.
+    # Do not combine providers into one backend string.
+    backends = [
+        "bing",
+        "brave",
+        "google",
+        "duckduckgo",
+        "yahoo"
     ]
 
     errors = []
 
-    for backend in search_backends:
+    for backend in backends:
         try:
-            logger.info("Searching with backend: %s", backend)
+            logger.info("Trying search provider: %s", backend)
 
-            with DDGS(timeout=20) as ddgs:
+            with DDGS(timeout=25) as ddgs:
                 results = ddgs.text(
                     query.strip(),
                     region="in-en",
@@ -36,44 +36,36 @@ def search_web(query, max_results=7):
                     backend=backend
                 )
 
-            if results:
-                sources = []
+            sources = []
 
-                for item in results:
-                    title = item.get("title", "").strip()
-                    url = item.get("href", "").strip()
-                    snippet = item.get("body", "").strip()
+            for item in results or []:
+                title = item.get("title", "").strip()
+                url = item.get("href", "").strip()
+                snippet = item.get("body", "").strip()
 
-                    if title and url.startswith(("https://", "http://")):
-                        sources.append({
-                            "title": title,
-                            "url": url,
-                            "snippet": snippet
-                        })
+                if title and url.startswith(("https://", "http://")):
+                    sources.append({
+                        "title": title,
+                        "url": url,
+                        "snippet": snippet
+                    })
 
-                if sources:
-                    logger.info(
-                        "Successfully found %s sources",
-                        len(sources)
-                    )
-                    return sources
+            if sources:
+                logger.info(
+                    "Found %d sources using %s",
+                    len(sources),
+                    backend
+                )
+                return sources
 
         except Exception as error:
-            logger.exception(
-                "Search failed using %s",
-                backend
-            )
-            errors.append(f"{backend}: {str(error)}")
-
-    if errors:
-        raise RuntimeError(
-            "All web search attempts failed. Details: "
-            + " | ".join(errors)
-        )
+            logger.warning("%s failed: %s", backend, error)
+            errors.append(f"{backend}: {error}")
 
     raise RuntimeError(
-        "Search engines returned no usable results. "
-        "Please try a different research question."
+        "All search providers failed. " + " | ".join(errors)
+        if errors else
+        "No search provider returned usable results."
     )
 
 
@@ -81,12 +73,12 @@ if __name__ == "__main__":
     question = input("Enter your research question: ")
 
     try:
-        results = search_web(question)
+        sources = search_web(question)
 
-        for index, source in enumerate(results, 1):
-            print(f"\n{index}. {source['title']}")
+        for i, source in enumerate(sources, 1):
+            print(f"\n{i}. {source['title']}")
             print(source["url"])
             print(source["snippet"])
 
     except Exception as error:
-        print(f"Search failed: {error}")
+        print("Search error:", error)
