@@ -4,3 +4,5 @@ groq
 ddgs
 python-dotenv
 reportlab
+beautifulsoup4
+requests
