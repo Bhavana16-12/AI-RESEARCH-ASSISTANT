@@ -1,0 +1,6 @@
+
+streamlit
+groq
+ddgs
+python-dotenv
+reportlab
