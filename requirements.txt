@@ -1,7 +1,6 @@
-
 streamlit
 groq
-ddgs
+ddgs>=9.0.0
 python-dotenv
 reportlab
 beautifulsoup4
