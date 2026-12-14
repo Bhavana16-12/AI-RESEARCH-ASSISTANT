@@ -1,63 +1,92 @@
 
-import requests
-from bs4 import BeautifulSoup
+import logging
+from ddgs import DDGS
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 
 def search_web(query, max_results=7):
-    results = []
+    """
+    Search the web using DDGS.
+    Tries automatic search first, then multiple search engines.
+    Returns normalized research sources.
+    """
 
-    try:
-        url = "https://html.duckduckgo.com/html/"
+    if not query or not query.strip():
+        raise ValueError("Please enter a valid research question.")
 
-        headers = {
-            "User-Agent": "Mozilla/5.0"
-        }
+    search_backends = [
+        "auto",
+        "bing,brave,google,duckduckgo"
+    ]
 
-        response = requests.post(
-            url,
-            data={"q": query},
-            headers=headers,
-            timeout=20
+    errors = []
+
+    for backend in search_backends:
+        try:
+            logger.info("Searching with backend: %s", backend)
+
+            with DDGS(timeout=20) as ddgs:
+                results = ddgs.text(
+                    query.strip(),
+                    region="in-en",
+                    safesearch="moderate",
+                    max_results=max_results,
+                    backend=backend
+                )
+
+            if results:
+                sources = []
+
+                for item in results:
+                    title = item.get("title", "").strip()
+                    url = item.get("href", "").strip()
+                    snippet = item.get("body", "").strip()
+
+                    if title and url.startswith(("https://", "http://")):
+                        sources.append({
+                            "title": title,
+                            "url": url,
+                            "snippet": snippet
+                        })
+
+                if sources:
+                    logger.info(
+                        "Successfully found %s sources",
+                        len(sources)
+                    )
+                    return sources
+
+        except Exception as error:
+            logger.exception(
+                "Search failed using %s",
+                backend
+            )
+            errors.append(f"{backend}: {str(error)}")
+
+    if errors:
+        raise RuntimeError(
+            "All web search attempts failed. Details: "
+            + " | ".join(errors)
         )
 
-        response.raise_for_status()
-
-        soup = BeautifulSoup(response.text, "html.parser")
-
-        for item in soup.select(".result")[:max_results]:
-            title_element = item.select_one(".result__title a")
-            snippet_element = item.select_one(".result__snippet")
-
-            if title_element:
-                results.append({
-                    "title": title_element.get_text(strip=True),
-                    "url": title_element.get("href", ""),
-                    "snippet": (
-                        snippet_element.get_text(strip=True)
-                        if snippet_element else "No description"
-                    )
-                })
-
-        return results
-
-    except requests.RequestException as e:
-        print(f"Network error: {e}")
-        return []
-
-    except Exception as e:
-        print(f"Search error: {e}")
-        return []
+    raise RuntimeError(
+        "Search engines returned no usable results. "
+        "Please try a different research question."
+    )
 
 
 if __name__ == "__main__":
-    query = input("Enter your research question: ")
+    question = input("Enter your research question: ")
 
-    results = search_web(query)
+    try:
+        results = search_web(question)
 
-    if results:
-        for i, result in enumerate(results, 1):
-            print(f"\n{i}. {result['title']}")
-            print(f"URL: {result['url']}")
-            print(f"Description: {result['snippet']}")
-    else:
-        print("No results found. Please try again.")
+        for index, source in enumerate(results, 1):
+            print(f"\n{index}. {source['title']}")
+            print(source["url"])
+            print(source["snippet"])
+
+    except Exception as error:
+        print(f"Search failed: {error}")
