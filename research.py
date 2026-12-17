@@ -1,16 +1,25 @@
 
 import os
+import streamlit as st
 from dotenv import load_dotenv
 from groq import Groq
 
 load_dotenv()
 
-API_KEY = os.getenv("GROQ_API_KEY")
 
-if not API_KEY:
-    raise ValueError("GROQ_API_KEY not found. Check your .env file.")
+def get_api_key():
+    # First check Streamlit Cloud Secrets
+    try:
+        api_key = st.secrets.get("GROQ_API_KEY", "")
+        if api_key:
+            return api_key.strip()
+    except Exception:
+        pass
 
-client = Groq(api_key=API_KEY)
+    # Fallback to local .env file
+    api_key = os.getenv("GROQ_API_KEY", "")
+    return api_key.strip()
+
 
 MODEL = "openai/gpt-oss-20b"
 
@@ -19,6 +28,17 @@ def generate_research_report(question, sources):
 
     if not sources:
         return "No research sources available. Please try another question."
+
+    api_key = get_api_key()
+
+    if not api_key:
+        return (
+            "Groq API Key not found. "
+            "Please configure GROQ_API_KEY in Streamlit Cloud Secrets "
+            "or your local .env file."
+        )
+
+    client = Groq(api_key=api_key)
 
     source_text = ""
 
@@ -43,12 +63,17 @@ Instructions:
 1. Analyze the provided sources carefully.
 2. Write a clear and informative research report.
 3. Include an introduction.
-4. Explain the important findings using headings.
+4. Explain important findings using headings.
 5. Include key points and a conclusion.
 6. Add source citations like [1], [2] wherever relevant.
 7. Never invent facts or citations.
-8. Mention when the available sources do not provide enough information.
+8. Mention when sources do not provide enough information.
 9. Keep the language professional and easy to understand.
+10. Detect the language of the user's research question.
+11. Generate the complete report in the same language
+    as the user's question.
+12. If the question is in Telugu, respond in natural Telugu.
+13. Preserve original source titles and URLs.
 
 Generate the research report.
 """
