@@ -309,6 +309,138 @@ header[data-testid="stHeader"] {
     }
 }
 
+
+/* =====================================
+   MOBILE RESPONSIVE FIX - CHITTI AI
+   Keeps desktop styling unchanged.
+===================================== */
+@media (max-width: 768px) {
+    .block-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: 0.85rem !important;
+        padding-right: 0.85rem !important;
+        padding-top: 0.75rem !important;
+        padding-bottom: 2rem !important;
+    }
+
+    /* Stack every Streamlit column row vertically on phones.
+       Fixes hero (2 columns), feature cards (3 columns),
+       and download buttons (2 columns). */
+    div[data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        align-items: stretch !important;
+        gap: 0.8rem !important;
+        width: 100% !important;
+    }
+
+    div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
+        display: block !important;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    .main-title {
+        font-size: clamp(1.45rem, 6vw, 2rem) !important;
+        line-height: 1.2 !important;
+        overflow-wrap: anywhere !important;
+        padding: 0 0.1rem !important;
+    }
+
+    .feature-card {
+        width: 100% !important;
+        min-height: 0 !important;
+        padding: 1rem !important;
+        box-sizing: border-box !important;
+    }
+
+    .welcome-card,
+    .research-question {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    /* Prevent long report text, URLs and code from widening the page. */
+    .stMarkdown,
+    [data-testid="stMarkdownContainer"],
+    [data-testid="stExpander"],
+    [data-testid="stAlert"] {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+    }
+
+    .stMarkdown pre,
+    .stMarkdown code,
+    [data-testid="stMarkdownContainer"] pre,
+    [data-testid="stMarkdownContainer"] code {
+        max-width: 100% !important;
+        white-space: pre-wrap !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+    }
+
+    .stTextArea,
+    .stTextArea > div,
+    .stTextArea textarea {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .stButton,
+    .stDownloadButton,
+    .stButton button,
+    .stDownloadButton button {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .stButton button,
+    .stDownloadButton button {
+        min-height: 46px !important;
+        white-space: normal !important;
+        line-height: 1.25 !important;
+    }
+
+    /* Mascot iframe stays inside the phone viewport. */
+    iframe {
+        max-width: 100% !important;
+    }
+
+    /* Keep source titles and long links from pushing the layout sideways. */
+    [data-testid="stExpander"] summary {
+        min-width: 0 !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    img,
+    video,
+    canvas,
+    svg {
+        max-width: 100% !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .block-container {
+        padding-left: 0.65rem !important;
+        padding-right: 0.65rem !important;
+    }
+
+    .main-title {
+        font-size: 1.35rem !important;
+    }
+}
+
 </style>
 """, unsafe_allow_html=True)
 # =================================
